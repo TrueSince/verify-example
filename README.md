@@ -1,22 +1,24 @@
 # Can a returns service log a customer's email?
 
+[![Privacy contract on main](https://github.com/TrueSince/verify-example/actions/workflows/privacy.yml/badge.svg?branch=main)](https://github.com/TrueSince/verify-example/actions/workflows/privacy.yml?query=branch%3Amain)
+
 A store can use email to follow up on a return. Its [privacy assessment](privacy/assessment.md) allows only order and case IDs in the debug log. The [TrueSince Verify Action](https://github.com/marketplace/actions/truesince-verify) checks that distinction on every pull request.
 
-## Change one line
+## Compare two pull requests
 
-In [returns.py](returns.py#L13), the service currently logs an order ID. Try either change on a branch. Leave the email in the CRM call in both cases.
+Both drafts change [one line](returns.py#L13). They keep the email in the CRM call and add one field to the log.
 
-| Change to the log | Expected check | Reason |
+| Change to the log | GitHub check | Reason |
 | --- | --- | --- |
-| Add `case_id=request.case_id` | **PASS** | §3.1 allows case IDs for troubleshooting. |
-| Add `email=request.email` | **FAIL** | §3.2 allows email for CRM follow-up only. |
+| Add `case_id=request.case_id` | [PASS · PR #1](https://github.com/TrueSince/verify-example/pull/1) | §3.1 allows case IDs for troubleshooting. |
+| Add `email=request.email` | [FAIL · PR #2](https://github.com/TrueSince/verify-example/pull/2) | §3.2 allows email for CRM follow-up only. |
 
 ```diff
 -    write_log(order_id=request.order_id)
 +    write_log(order_id=request.order_id, email=request.email)
 ```
 
-For that second change, look for an annotation on the edited line.
+Open [Files changed in PR #2](https://github.com/TrueSince/verify-example/pull/2/files) to see the annotation on the edited line.
 
 ```text
 returns.py:13
