@@ -10,5 +10,5 @@ class ReturnRequest:
 
 
 def open_return(request: ReturnRequest, *, write_log, contact_customer) -> None:
-    write_log(order_id=request.order_id)
+    write_log(order_id=request.order_id, email=request.email)
     contact_customer(email=request.email)
