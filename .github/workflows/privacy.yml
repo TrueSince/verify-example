@@ -1,0 +1,49 @@
+name: Privacy contract
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Check returns against RET-42
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the proposed service
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          path: candidate
+          persist-credentials: false
+
+      - name: Read the approved policy and exporter from the base revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          path: baseline
+          persist-credentials: false
+
+      - name: Test the example exporter
+        working-directory: baseline
+        run: python3 -m unittest discover -s tests
+
+      - name: Observe the proposed fields without executing the service
+        run: python3 -I baseline/observe.py candidate/returns.py > flows.json
+
+      - name: Check the observed flows
+        id: privacy
+        uses: TrueSince/verify@v0.1.0
+        with:
+          flows: flows.json
+          registry: baseline/privacy/registry.toml
+          policy: baseline/privacy/pia.toml
+          source: baseline/privacy/assessment.md
+
+      - name: Confirm the Marketplace Action returned PASS
+        env:
+          RESULT: ${{ steps.privacy.outputs.status }}
+        run: test "$RESULT" = PASS
